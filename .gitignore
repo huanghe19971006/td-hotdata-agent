@@ -12,6 +12,16 @@ service-account.json
 *service*account*.json
 amberstar-gemini-tf-8f17538b0c44.json
 secrets/
+credentials/
+*.pem
+*.p12
+*.p8
+*.key
+*.crt
+*.cer
+id_rsa*
+id_ed25519*
+browser-profile/
 
 __pycache__/
 *.py[cod]
