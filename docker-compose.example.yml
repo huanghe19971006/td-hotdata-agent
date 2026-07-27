@@ -1,0 +1,22 @@
+services:
+  td-hotdata-agent:
+    build:
+      context: ..
+      dockerfile: td-hotdata-agent/Dockerfile
+    image: td-hotdata-agent:latest
+    ports:
+      - "28603:28603"
+    env_file:
+      - .env
+    environment:
+      API_HOST: 0.0.0.0
+      API_PORT: 28603
+      GOOGLE_SERVICE_ACCOUNT_PATH: /app/secrets/service-account.json
+      HOT_SOCIAL_LAST30DAYS_SCRIPT_PATH: /opt/skills/last30days/scripts/last30days.py
+      HOT_SOCIAL_LAST30DAYS_PYTHON: python
+    volumes:
+      - ./data:/app/td-hotdata-agent/data
+      - ./secrets/service-account.json:/app/secrets/service-account.json:ro
+      - ${HOME}/.agents/skills/last30days:/opt/skills/last30days:ro
+      - ${HOME}/.config/last30days:/home/appuser/.config/last30days:ro
+    restart: unless-stopped

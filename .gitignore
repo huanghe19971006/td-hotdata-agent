@@ -1,0 +1,42 @@
+.venv/
+.env
+*.env
+!.env.example
+frontend/.env
+frontend/*.env
+!frontend/.env.example
+
+# Credentials and local secrets
+service-account.json
+*-service-account.json
+*service*account*.json
+amberstar-gemini-tf-8f17538b0c44.json
+secrets/
+
+__pycache__/
+*.py[cod]
+*.png
+!logo.png
+*.json
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/tsconfig.json
+.DS_Store
+.vscode/
+
+# Node / frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Python / test artifacts
+.pytest_cache/
+.mypy_cache/
+.coverage
+coverage/
+htmlcov/
+data/
+
+# Logs
+*.log

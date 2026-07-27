@@ -1,0 +1,13 @@
+google-cloud-aiplatform==1.71.1
+vertexai==1.71.1
+grpcio-status==1.71.2
+google-auth
+python-dotenv
+requests
+fastapi
+uvicorn
+httpx
+Pillow
+PyMySQL
+cryptography
+playwright==1.60.0
