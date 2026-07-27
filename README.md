@@ -44,6 +44,14 @@
 
 不同来源会影响可选时间范围和话题分类，例如 Google Trends 分类、TikTok Creative Center 分类、Meta/Facebook 公开趋势维度等。
 
+## 功能截图
+
+### 热点素材生产台
+
+![热点素材生产台](docs/screenshots/td-hotdata-production-console.png)
+
+生产台支持按市场、来源平台、时间范围、内容类型、风险和广告适配度筛选热点；可以从 Google Trends、TikTok Creative Center、Meta/Facebook 等来源沉淀热点记录，并继续生成 Prompt 和图片素材。
+
 ## 本地启动
 
 后端：
