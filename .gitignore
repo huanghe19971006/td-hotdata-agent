@@ -42,7 +42,6 @@ browser-profile/
 __pycache__/
 *.py[cod]
 *.png
-!logo.png
 *.json
 !frontend/package.json
 !frontend/package-lock.json
