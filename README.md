@@ -8,6 +8,11 @@
 4. 进入热点详情，生成/编辑创意 Prompt。
 5. 选择图片生成服务，批量生成广告素材。
 
+## 在线部署
+
+- 海外节点（新加坡，可访问 GPT/Gemini）：http://agent.riverhuang.me/
+- 国内节点（成都，IP 访问）：http://8.137.52.73/
+
 ## 当前前端链路
 
 前端是一个 Vite React 生产台，入口统一指向 `ProductionPage`。它主要使用以下接口：
