@@ -101,7 +101,7 @@ DEFAULT_IMAGE_PROVIDER=gemini-3.1-flash-image-preview
 HOT_COMBINED_OUTPUT_DIR=data/processed/hot_combined
 ```
 
-图片生成服务、数据库、趋势来源和社媒来源的凭据都应放在本地 `.env`、Docker/Kubernetes Secret 或本地 ignored `secrets/` 目录中，不要提交到仓库。
+图片生成服务、数据库、趋势来源和社媒来源的凭据都应放在本地 `.env`、运行环境变量或本地 ignored `secrets/` 目录中，不要提交到仓库。
 
 ## 项目结构
 
@@ -118,7 +118,6 @@ doc/          业务和实现过程说明
 
 - [Frontend API](docs/API.md)
 - [Configuration](docs/CONFIGURATION.md)
-- [Deployment](docs/DEPLOYMENT.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security Policy](SECURITY.md)
 

@@ -6,6 +6,22 @@ frontend/.env
 frontend/*.env
 !frontend/.env.example
 
+# Local packaging and deployment files
+.dockerignore
+Dockerfile
+Dockerfile.*
+docker-compose*.yml
+docker-compose*.yaml
+compose*.yml
+compose*.yaml
+Jenkinsfile*
+deploy/
+k8s/
+kubernetes/
+helm/
+charts/
+docs/DEPLOYMENT.md
+
 # Credentials and local secrets
 service-account.json
 *-service-account.json

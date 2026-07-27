@@ -30,7 +30,7 @@ DEFAULT_IMAGE_PROVIDER=gemini-3.1-flash-image-preview
 SUPPORTED_IMAGE_PROVIDERS=gpt-image-2,openai,openai_images,jimeng,gemini-3.1-flash-image-preview,vertex_gemini,vertex_gemini_images
 ```
 
-Provider-specific credentials must stay outside git. Use `.env`, Docker/Kubernetes secrets, or a local ignored `secrets/` directory.
+Provider-specific credentials must stay outside git. Use `.env`, runtime environment variables, or a local ignored `secrets/` directory.
 
 ## Social Sources
 
@@ -42,7 +42,7 @@ HOT_SOCIAL_LAST30DAYS_PYTHON=python3.12
 LAST30DAYS_CONFIG_DIR=/Users/yourname/.config/last30days
 ```
 
-In Kubernetes, mount credentials into `LAST30DAYS_CONFIG_DIR`.
+At runtime, point `LAST30DAYS_CONFIG_DIR` to the local directory that stores the integration credentials.
 
 ## Runtime Output
 
