@@ -103,6 +103,21 @@ HOT_COMBINED_OUTPUT_DIR=data/processed/hot_combined
 
 图片生成服务、数据库、趋势来源和社媒来源的凭据都应放在本地 `.env`、运行环境变量或本地 ignored `secrets/` 目录中，不要提交到仓库。
 
+## 凭据声明
+
+项目运行时可能需要以下外部凭据。仓库只声明变量名和用途，不包含任何真实 key：
+
+| 用途 | 环境变量 | 说明 |
+| --- | --- | --- |
+| Google Vertex/Gemini | `GOOGLE_SERVICE_ACCOUNT_PATH` | Google Cloud service account JSON 文件路径，用于通用 Gemini/Vertex 调用。 |
+| Gemini 图片生成 | `GEMINI_IMAGE_SERVICE_ACCOUNT_PATH` | Gemini 图片生成使用的 service account JSON 文件路径；未配置时默认复用 `GOOGLE_SERVICE_ACCOUNT_PATH`。 |
+| OpenAI / ChatGPT 图片生成 | `OPENAI_IMAGE_API_KEY` | 使用 OpenAI GPT Image 生成素材时需要。 |
+| 即梦图片生成 | `JIMENG_API_KEY`、`JIMENG_ACCESS_KEY_ID`、`JIMENG_SECRET_ACCESS_KEY`、`JIMENG_SECURITY_TOKEN` | 仅在启用即梦图片生成 provider 时需要。 |
+| last30days / 社媒来源 | `LAST30DAYS_CONFIG_DIR`、`SCRAPECREATORS_API_KEY` | 仅在启用外部社媒趋势集成时需要。 |
+| 数据库 | `DB_*_USER`、`DB_*_PASSWORD` | 根据 `DB_ACTIVE_PROFILE` 选择 local/test/prod 对应配置。 |
+
+真实凭据应通过运行环境变量、本地 ignored `.env` 或 ignored `secrets/` 目录提供，不应提交到 GitHub。
+
 ## 项目结构
 
 ```text
