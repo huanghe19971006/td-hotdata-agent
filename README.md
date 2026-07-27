@@ -1,26 +1,54 @@
 # td-hotdata-agent
 
-菲律宾热点数据提取与广告素材参考元素生成服务，支持：
+多市场热点数据提取与广告素材生成服务。当前前端正在使用的是一条完整生产链路：
 
-- `POST /hotdata/fetch-news`
-- `POST /hotdata/fetch-social`
-- `POST /hotdata/fetch-combined`
-- `POST /prompts/generate`
-- `POST /assets/generate`
-- `GET /health`
+1. 选择市场、数据来源和时间范围。
+2. 从 Google Trends、TikTok Creative Center、Meta/Facebook 等前端可选来源抓取并沉淀热点记录。
+3. 在历史任务中筛选、查看和删除记录。
+4. 进入热点详情，生成/编辑创意 Prompt。
+5. 选择图片生成服务，批量生成广告素材。
 
-## 文档
+## 当前前端链路
 
-- [API Reference](docs/API.md)
-- [Configuration](docs/CONFIGURATION.md)
-- [Deployment](docs/DEPLOYMENT.md)
-- [Contributing](CONTRIBUTING.md)
-- [Security Policy](SECURITY.md)
+前端是一个 Vite React 生产台，入口统一指向 `ProductionPage`。它主要使用以下接口：
+
+- `GET /app/state`：加载最近的热点任务、Prompt 任务和素材任务状态。
+- `POST /hotdata/fetch`：按市场、来源、话题和时间范围抓取热点数据，当前前端链路覆盖 Google、TikTok、Meta/Facebook 和 X。
+- `GET /hotdata/jobs`：分页查询历史热点任务，支持筛选、排序和关键词搜索。
+- `GET /hotdata/jobs/{job_id}`：读取某次热点任务详情。
+- `GET /hotdata/jobs/{job_id}/records/{post_id}`：读取单条热点记录详情。
+- `POST /hotdata/jobs/{job_id}/state`：保存选中记录、当前记录等前端状态。
+- `POST /hotdata/jobs/{job_id}/records/delete`：删除热点任务中的指定记录。
+- `POST /prompts/generate-async`：基于选中的热点记录异步生成 Prompt。
+- `POST /prompts/save`：保存前端编辑后的 Prompt。
+- `POST /prompt-jobs/{job_id}/state`：保存 Prompt 选择状态。
+- `POST /assets/generate-async`：基于 Prompt 异步生成图片素材。
+- `GET /tasks/{task_id}`：轮询异步任务结果。
+
+## 支持的前端选择
+
+市场不是写死的，前端通过 `market` 参数传递。当前界面内置选项包括：
+
+- `ph`
+- `mx`
+- `pk`
+- `th`
+- `id`
+
+数据来源由前端通过 `platforms` 传递。当前前端链路会把用户选择映射到这些来源：
+
+- `google`：Google Trends 热点与分类趋势。
+- `tiktok`：TikTok Creative Center 趋势、话题和创意线索。
+- `facebook`：Meta/Facebook 相关公开趋势和素材线索。
+- `x`：X 平台公开趋势线索。
+
+不同来源会影响可选时间范围和话题分类，例如 Google Trends 分类、TikTok Creative Center 分类、Meta/Facebook 公开趋势维度等。
 
 ## 本地启动
 
+后端：
+
 ```bash
-cd td-hotdata-agent
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -28,292 +56,71 @@ cp .env.example .env
 python entrypoints/server.py
 ```
 
-服务默认监听：
+后端默认监听：
 
-```bash
+```text
 http://127.0.0.1:28603
 ```
 
-Swagger：
+前端：
 
 ```bash
-http://127.0.0.1:28603/docs
-```
-
-## 前端启动
-
-前端是独立的 Vite React 应用：
-
-```bash
-td-hotdata-agent/frontend
-```
-
-本地启动：
-
-```bash
-cd td-hotdata-agent/frontend
+cd frontend
 npm install
 npm run dev
 ```
 
 前端默认地址：
 
-```bash
+```text
 http://127.0.0.1:5173
 ```
 
-前端直接调用当前 FastAPI 接口，并额外使用：
+如果前后端分开启动，可以在 `frontend/.env` 中配置：
 
-- `GET /asset-records/{asset_record_id}/content`
-
-## Docker 部署
-
-构建镜像：
-
-```bash
-docker build -f td-hotdata-agent/Dockerfile -t td-hotdata-agent:latest ..
+```env
+VITE_API_BASE=http://127.0.0.1:28603
 ```
 
-运行容器：
+## 核心配置
+
+复制示例配置：
 
 ```bash
-docker run --rm \
-  --name td-hotdata-agent \
-  -p 28603:28603 \
-  --env-file td-hotdata-agent/.env \
-  -e GOOGLE_SERVICE_ACCOUNT_PATH=/app/secrets/service-account.json \
-  -v $(pwd)/td-hotdata-agent/data:/app/td-hotdata-agent/data \
-  -v $(pwd)/td-hotdata-agent/secrets/service-account.json:/app/secrets/service-account.json:ro \
-  td-hotdata-agent:latest
+cp .env.example .env
 ```
 
-使用 `docker compose`：
+至少需要根据你的运行环境配置：
 
-```bash
-cd td-hotdata-agent
-cp docker-compose.example.yml docker-compose.yml
-mkdir -p secrets
-# 放置你的 Google service account JSON 到 secrets/service-account.json
-docker compose up -d --build
-```
-
-## Kubernetes 部署
-
-K8s 清单目录：
-
-```bash
-deploy/k8s/td-hotdata-agent
-```
-
-包含：
-
-- `configmap.yaml`
-- `secret.example.yaml`
-- `deployment.yaml`
-- `service.yaml`
-- `kustomization.yaml`
-
-部署步骤：
-
-1. 先复制并编辑 Secret 示例：
-
-```bash
-cd deploy/k8s/td-hotdata-agent
-cp secret.example.yaml secret.yaml
-```
-
-2. 把 `secret.yaml` 里的这些内容替换成真实值：
-
-- `GOOGLE_SERVICE_ACCOUNT_JSON`
-- `SCRAPECREATORS_API_KEY`
-- 其他模型或图片生成相关 key
-
-3. 确认 `deployment.yaml` 里的镜像占位符会在发布时替换成真实镜像地址：
-
-```yaml
-image: registry.example.com/mkt/td-hotdata-agent:latest
-```
-
-4. 应用配置：
-
-```bash
-kubectl apply -f secret.yaml
-kubectl apply -k .
-```
-
-5. 如果目标命名空间还没有镜像拉取 Secret，需要额外创建 `docker-registry` 类型的 Secret。
-   业务 Deployment 固定配置为下面 3 个镜像拉取 Secret，所以它们都需要预先存在于目标命名空间：
-
-- `td-registry`
-- `registry.overseas.southeast`
-- `registry-kuainiujinke`
-
-例如：
-
-```bash
-kubectl create namespace mkt-mexico --dry-run=client -o yaml | kubectl apply -f -
-
-kubectl create secret docker-registry td-registry \
-  -n mkt-mexico \
-  --docker-server=registry.kuainiujinke.com \
-  --docker-username='<your-registry-username>' \
-  --docker-password='<your-registry-password>' \
-  --docker-email='<your-email>'
-```
-
-检查状态：
-
-```bash
-kubectl get pods -n mkt-philippine
-kubectl get svc -n mkt-philippine
-kubectl logs deploy/td-hotdata-agent -n mkt-philippine
-```
-
-## Jenkins 发布
-
-`td-hotdata-agent` 使用独立 Jenkins 脚本：
-
-```bash
-td-hotdata-agent/Jenkinsfile
-```
-
-这份脚本会做这些事：
-
-- 从 Git 拉代码
-- 构建 `td-hotdata-agent/Dockerfile`
-- 推送镜像到 `overseas-registry.ap-southeast-1.cr.aliyuncs.com/td/td-hotdata-agent`
-- 校验 K8s Secret
-  - `td-hotdata-agent-secret`
-  - `td-hotdata-agent-last30days-secret`
-  - 镜像拉取 Secret
-- 应用
-  - `deploy/k8s/td-hotdata-agent/configmap.yaml`
-  - `deploy/k8s/td-hotdata-agent/service.yaml`
-  - `deploy/k8s/td-hotdata-agent/deployment.yaml`
-
-Jenkins 运行时需要传这些变量：
-
-- `ref`
-- `namespace`
-- `dockerRegistryCredentialId`
-- `dbProfile`
-- `ingressHost`（可选，优先级高于 `dbProfile`）
-
-业务 Deployment 会固定 patch 成以下 3 个镜像拉取 Secret：
-
-- `td-registry`
-- `registry.overseas.southeast`
-- `registry-kuainiujinke`
-
-这 3 个 Secret 都需要预先存在于目标命名空间。
-如果存在 `deploy/k8s/td-hotdata-agent/ingress.yaml`，流水线会把其中的 `host: ingress.example.com` 替换成最终的 Ingress 域名再 apply。
-默认规则是使用 `ad-hotdata-agent.iloanmotor.com`。
-
-如果显式传了 `ingressHost`，则以 `ingressHost` 为准。
-
-这套 K8s 方案里，`last30days` 仍然保持外挂方式，不跟业务代码一起打进镜像。部署时会通过 `initContainer` 拉取技能仓库，挂到主容器里，然后主容器通过：
-
-```bash
-HOT_SOCIAL_LAST30DAYS_SCRIPT_PATH=/opt/last30days/scripts/last30days.py
-```
-
-调用。
-
-`last30days` 的凭据在本地开发时仍然可以放在 `~/.config/last30days/.env`；如果是 K8s 部署，则通过 `td-hotdata-agent-last30days-secret` 挂载成文件，并由：
-
-```bash
-LAST30DAYS_CONFIG_DIR=/var/run/last30days-config
-```
-
-告诉 `last30days` 去哪个目录读 `.env`。
-
-注意：
-
-- 当前 K8s 清单默认 `data` 使用 `emptyDir`
-- 如果你需要持久化 `data/processed/*` 输出，请把 `deployment.yaml` 里的 `emptyDir` 改成 `PersistentVolumeClaim`
-- 当前默认社媒源不包含 `x`，这样可以避免额外的 Node.js 运行时依赖
-- K8s 模板里不再硬编码 namespace，建议通过 `kubectl apply -n <namespace>` 或 Jenkins 发布时注入
-
-## 社媒源部署说明
-
-新闻接口开箱即用。社媒接口依赖外挂形式的 `last30days` skill。
-
-相关环境变量：
-
-```bash
-HOT_SOCIAL_LAST30DAYS_SCRIPT_PATH=/opt/last30days/scripts/last30days.py
-HOT_SOCIAL_LAST30DAYS_PYTHON=python
-```
-
-如果是 `Kubernetes` 部署，`last30days` 的认证配置通过 `td-hotdata-agent-last30days-secret` 挂载到 `LAST30DAYS_CONFIG_DIR=/var/run/last30days-config`。
-
-## 推荐环境变量
-
-至少配置：
-
-```bash
+```env
 API_HOST=0.0.0.0
 API_PORT=28603
-GOOGLE_SERVICE_ACCOUNT_PATH=/app/secrets/service-account.json
-VERTEX_AI_REGION=us-central1
-VERTEX_AI_MODEL=gemini-2.5-flash
+DB_ACTIVE_PROFILE=local
+GOOGLE_SERVICE_ACCOUNT_PATH=/absolute/path/to/service-account.json
+DEFAULT_IMAGE_PROVIDER=gemini-3.1-flash-image-preview
 HOT_COMBINED_OUTPUT_DIR=data/processed/hot_combined
 ```
 
-社媒补充配置参考：
+图片生成服务、数据库、趋势来源和社媒来源的凭据都应放在本地 `.env`、Docker/Kubernetes Secret 或本地 ignored `secrets/` 目录中，不要提交到仓库。
 
-```bash
-HOT_SOCIAL_DEFAULT_TOPIC=Philippines inflation fuel GCash Maya entertainment technology trends for credit loan advertising inspiration
-HOT_SOCIAL_DEFAULT_SOURCES=tiktok,instagram,youtube,reddit
+## 项目结构
+
+```text
+api/          FastAPI routers and schemas
+core/         热点抓取、Prompt 生成、素材生成、任务状态和数据库逻辑
+sources/      数据来源适配器
+frontend/     当前正在使用的 Vite React 生产台
+docs/         前端链路 API 和配置说明
+doc/          业务和实现过程说明
 ```
 
-## 接口示例
+## 文档
 
-健康检查：
-
-```bash
-curl http://127.0.0.1:28603/health
-```
-
-拉新闻：
-
-```bash
-curl -X POST http://127.0.0.1:28603/hotdata/fetch-news \
-  -H "Content-Type: application/json" \
-  -d '{
-    "market": "ph",
-    "days": 3,
-    "limit": 10,
-    "categories": ["finance", "consumption", "entertainment", "technology"]
-  }'
-```
-
-拉社媒：
-
-```bash
-curl -X POST http://127.0.0.1:28603/hotdata/fetch-social \
-  -H "Content-Type: application/json" \
-  -d '{
-    "market": "ph",
-    "days": 3,
-    "limit": 10,
-    "sources": ["tiktok", "instagram", "youtube", "reddit"]
-  }'
-```
-
-拉统一热点榜：
-
-```bash
-curl -X POST http://127.0.0.1:28603/hotdata/fetch-combined \
-  -H "Content-Type: application/json" \
-  -d '{
-    "market": "ph",
-    "days": 3,
-    "limit": 30,
-    "categories": ["finance", "consumption", "entertainment", "technology"],
-    "sources": ["tiktok", "instagram", "youtube", "reddit"]
-  }'
-```
+- [Frontend API](docs/API.md)
+- [Configuration](docs/CONFIGURATION.md)
+- [Deployment](docs/DEPLOYMENT.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security Policy](SECURITY.md)
 
 ## License
 
