@@ -128,6 +128,12 @@ class FeatureConfig:
         "yes",
         "on",
     }
+    DEMO_DATA_ENABLED = os.getenv("DEMO_DATA_ENABLED", "true").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
 
 
 class FrontendConfig:

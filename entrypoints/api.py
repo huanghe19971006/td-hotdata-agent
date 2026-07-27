@@ -5,6 +5,7 @@ from fastapi import FastAPI, HTTPException
 
 from api.routers import agent, health
 from config.settings import BASE_DIR, FrontendConfig
+from core.db.demo_seed import ensure_demo_data
 from core.db.schema import ensure_database_schema
 from core.services.hotdata_scheduler import start_hotdata_scheduler, stop_hotdata_scheduler
 
@@ -49,6 +50,7 @@ def create_app() -> FastAPI:
     @app.on_event("startup")
     def initialize_database_schema() -> None:
         ensure_database_schema()
+        ensure_demo_data()
         start_hotdata_scheduler()
 
     @app.on_event("shutdown")
