@@ -22,7 +22,7 @@ from api.schemas.model import (
     PromptRunStateRequest,
     SavePromptsRequest,
 )
-from config.settings import ProviderConfig
+from config.settings import FeatureConfig, ProviderConfig
 from core.db.repository import (
     create_hotdata_selection_job,
     get_hotdata_job,
@@ -260,11 +260,13 @@ def fetch_hotdata(request: FetchHotdataRequest) -> FetchHotdataResponse:
 
 @router.post("/prompts/generate", response_model=GeneratePromptsResponse)
 def generate_prompts(request: GeneratePromptsRequest) -> GeneratePromptsResponse:
+    _ensure_ai_features_enabled()
     return _generate_prompts(request)
 
 
 @router.post("/prompts/generate-async", response_model=AsyncTaskSubmitResponse)
 def generate_prompts_async(request: GeneratePromptsRequest) -> AsyncTaskSubmitResponse:
+    _ensure_ai_features_enabled()
     task = submit_async_task("prompts.generate", lambda: _generate_prompts(request))
     return AsyncTaskSubmitResponse(**task)
 
@@ -346,13 +348,20 @@ def save_prompts(request: SavePromptsRequest) -> GeneratePromptsResponse:
 
 @router.post("/assets/generate", response_model=AssetGenerateResponse)
 def generate_assets(request: AssetGenerateRequest) -> AssetGenerateResponse:
+    _ensure_ai_features_enabled()
     return _generate_assets(request)
 
 
 @router.post("/assets/generate-async", response_model=AsyncTaskSubmitResponse)
 def generate_assets_async(request: AssetGenerateRequest) -> AsyncTaskSubmitResponse:
+    _ensure_ai_features_enabled()
     task = submit_async_task("assets.generate", lambda: _generate_assets(request))
     return AsyncTaskSubmitResponse(**task)
+
+
+def _ensure_ai_features_enabled() -> None:
+    if not FeatureConfig.AI_FEATURES_ENABLED:
+        raise HTTPException(status_code=403, detail="当前演示环境缺少 AI key，未实际调用大模型。")
 
 
 def _generate_assets(request: AssetGenerateRequest) -> AssetGenerateResponse:

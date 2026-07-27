@@ -13,6 +13,8 @@
 - 海外节点（新加坡，可访问 GPT/Gemini）：http://agent.riverhuang.me/
 - 国内节点（成都，IP 访问）：http://8.137.52.73/
 
+公开演示节点保留 AI 生成交互，但默认不实际调用大模型；生成按钮会展示加载状态并提示当前演示环境缺少 AI key。
+
 ## 当前前端链路
 
 前端是一个 Vite React 生产台，入口统一指向 `ProductionPage`。它主要使用以下接口：

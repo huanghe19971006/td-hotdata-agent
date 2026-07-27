@@ -121,6 +121,15 @@ class LoggingConfig:
     }
 
 
+class FeatureConfig:
+    AI_FEATURES_ENABLED = os.getenv("AI_FEATURES_ENABLED", "false").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+
+
 class FrontendConfig:
     CORS_ALLOW_ORIGINS = tuple(
         item.strip()

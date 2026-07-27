@@ -278,7 +278,7 @@ def create_hotdata_job(
                     topic, sources_json, ui_state_json, output_path, item_count, news_count, social_count,
                     warnings_json, error_message, created_by, updated_by,
                     started_at, finished_at
-                ) VALUES (%s, %s, %s, %s, %s, %s, CAST(%s AS JSON), %s, CAST(%s AS JSON), CAST(%s AS JSON), %s, %s, %s, %s, CAST(%s AS JSON), %s, %s, %s, NOW(3), NOW(3))
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW(3), NOW(3))
                 """,
                 (
                     _new_uuid(),
@@ -390,7 +390,7 @@ def insert_hotdata_records(job_id: int, records: list[dict[str, Any]], source_ty
                         hotspot_cn_json, creative_reference_json, created_by, updated_by
                     ) VALUES (
                         %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                        CAST(%s AS JSON), CAST(%s AS JSON), CAST(%s AS JSON), %s, %s
+                        %s, %s, %s, %s, %s
                     )
                     """,
                     (
@@ -423,7 +423,7 @@ def insert_hotdata_records(job_id: int, records: list[dict[str, Any]], source_ty
                         INSERT INTO hot_material_ad_element_record (
                             material_ad_element_record_uuid, hotdata_record_id, version_no, market, hot_keyword,
                             ad_material_elements_json, ad_material_elements_cn_json, notes, created_by, updated_by
-                        ) VALUES (%s, %s, 1, %s, %s, CAST(%s AS JSON), CAST(%s AS JSON), %s, %s, %s)
+                        ) VALUES (%s, %s, 1, %s, %s, %s, %s, %s, %s, %s)
                         """,
                         (
                             _new_uuid(),
@@ -447,7 +447,7 @@ def replace_hotdata_record(job_id: int, post_id: str, record: dict[str, Any], ma
             cursor.execute(
                 """
                 UPDATE hot_material_hotdata_record
-                SET record_json=CAST(%s AS JSON), hotspot_cn_json=CAST(%s AS JSON), creative_reference_json=CAST(%s AS JSON),
+                SET record_json=%s, hotspot_cn_json=%s, creative_reference_json=%s,
                     updated_by=%s, version=version+1
                 WHERE job_id=%s AND post_id=%s AND is_deleted=0
                 """,
@@ -478,7 +478,7 @@ def replace_hotdata_record(job_id: int, post_id: str, record: dict[str, Any], ma
                         cursor.execute(
                             """
                             UPDATE hot_material_ad_element_record
-                            SET ad_material_elements_json=CAST(%s AS JSON), ad_material_elements_cn_json=CAST(%s AS JSON),
+                            SET ad_material_elements_json=%s, ad_material_elements_cn_json=%s,
                                 market=%s, hot_keyword=%s, updated_by=%s, version=version+1
                             WHERE id=%s AND is_deleted=0
                             """,
@@ -497,7 +497,7 @@ def replace_hotdata_record(job_id: int, post_id: str, record: dict[str, Any], ma
                             INSERT INTO hot_material_ad_element_record (
                                 material_ad_element_record_uuid, hotdata_record_id, version_no, market, hot_keyword,
                                 ad_material_elements_json, ad_material_elements_cn_json, notes, created_by, updated_by
-                            ) VALUES (%s, %s, 1, %s, %s, CAST(%s AS JSON), CAST(%s AS JSON), %s, %s, %s)
+                            ) VALUES (%s, %s, 1, %s, %s, %s, %s, %s, %s, %s)
                             """,
                             (
                                 _new_uuid(),
@@ -527,7 +527,7 @@ def create_prompt_job(*, market: str, asset_type: str, input_ref: str, prompt_co
                 INSERT INTO hot_material_prompt_job (
                     material_prompt_job_uuid, market, asset_type, job_status, input_path, output_path, input_ref, output_ref, ui_state_json, prompt_count,
                     created_by, updated_by
-                ) VALUES (%s, %s, %s, 'completed', %s, %s, %s, %s, CAST(%s AS JSON), %s, %s, %s)
+                ) VALUES (%s, %s, %s, 'completed', %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (_new_uuid(), market, asset_type, input_ref, None, input_ref, None, _json_default({}), prompt_count, SYSTEM_ACTOR, SYSTEM_ACTOR),
             )
@@ -590,7 +590,7 @@ def insert_prompt_records(prompt_job_id: int, prompts: list[dict[str, Any]]) -> 
                         material_prompt_record_uuid, prompt_job_id, hotdata_record_id, ad_material_record_id, post_id,
                         image_prompt_dimension_id, image_prompt_dimension_name,
                         general_image_prompt, prompt_cn_json, prompt_record_json, created_by, updated_by
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, CAST(%s AS JSON), CAST(%s AS JSON), %s, %s)
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     """,
                     (
                         _new_uuid(),
@@ -1072,7 +1072,7 @@ def _sync_prompt_job_after_record_delete(prompt_job_id: int) -> None:
                 cursor.execute(
                     """
                     UPDATE hot_material_prompt_job
-                    SET prompt_count=%s, ui_state_json=CAST(%s AS JSON), updated_by=%s, version=version+1
+                    SET prompt_count=%s, ui_state_json=%s, updated_by=%s, version=version+1
                     WHERE id=%s AND is_deleted=0
                     """,
                     (
@@ -1121,7 +1121,7 @@ def _sync_hotdata_job_after_record_delete(job_id: int, deleted_post_ids: list[st
                 """
                 UPDATE hot_material_hotdata_job
                 SET item_count=%s, news_count=%s, social_count=%s,
-                    ui_state_json=CAST(%s AS JSON), updated_by=%s, version=version+1
+                    ui_state_json=%s, updated_by=%s, version=version+1
                 WHERE id=%s AND is_deleted=0
                 """,
                 (
@@ -1258,7 +1258,7 @@ def update_hotdata_job_ui_state(
             if active_post_id is not None:
                 ui_state["activePostId"] = active_post_id
             cursor.execute(
-                "UPDATE hot_material_hotdata_job SET ui_state_json=CAST(%s AS JSON), updated_by=%s, version=version+1 WHERE id=%s AND is_deleted=0",
+                "UPDATE hot_material_hotdata_job SET ui_state_json=%s, updated_by=%s, version=version+1 WHERE id=%s AND is_deleted=0",
                 (_json_default(ui_state), SYSTEM_ACTOR, job_id),
             )
         connection.commit()
@@ -1305,7 +1305,7 @@ def update_hotdata_job_enrichment_task(
                 task["error"] = error
             ui_state["enrichmentTask"] = task
             cursor.execute(
-                "UPDATE hot_material_hotdata_job SET ui_state_json=CAST(%s AS JSON), updated_by=%s, version=version+1 WHERE id=%s AND is_deleted=0",
+                "UPDATE hot_material_hotdata_job SET ui_state_json=%s, updated_by=%s, version=version+1 WHERE id=%s AND is_deleted=0",
                 (_json_default(ui_state), SYSTEM_ACTOR, job_id),
             )
         connection.commit()
@@ -1330,7 +1330,7 @@ def update_prompt_job_ui_state(
             if selected_prompt_indices is not None:
                 ui_state["selectedPromptIndices"] = selected_prompt_indices
             cursor.execute(
-                "UPDATE hot_material_prompt_job SET ui_state_json=CAST(%s AS JSON), updated_by=%s, version=version+1 WHERE id=%s AND is_deleted=0",
+                "UPDATE hot_material_prompt_job SET ui_state_json=%s, updated_by=%s, version=version+1 WHERE id=%s AND is_deleted=0",
                 (_json_default(ui_state), SYSTEM_ACTOR, job_id),
             )
         connection.commit()
@@ -1365,7 +1365,7 @@ def update_hotdata_record_statuses(
                 cursor.execute(
                     """
                     UPDATE hot_material_hotdata_record
-                    SET record_json=CAST(%s AS JSON), hotspot_cn_json=CAST(%s AS JSON), creative_reference_json=CAST(%s AS JSON),
+                    SET record_json=%s, hotspot_cn_json=%s, creative_reference_json=%s,
                         updated_by=%s, version=version+1
                     WHERE job_id=%s AND post_id=%s AND is_deleted=0
                     """,

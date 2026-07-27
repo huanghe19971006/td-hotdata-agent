@@ -1,3 +1,5 @@
+import { AI_FEATURES_ENABLED, simulateAiDemoDelay } from "../constants/featureFlags";
+
 // ─── API Base ──────────────────────────────────────────────────────────────────
 export const apiBase = (import.meta as any).env?.VITE_API_BASE ?? "";
 
@@ -187,6 +189,9 @@ export type GeneratePromptsResult = {
 };
 
 export async function generatePrompts(params: GeneratePromptsParams): Promise<GeneratePromptsResult> {
+  if (!AI_FEATURES_ENABLED) {
+    return simulateAiDemoDelay();
+  }
   const task = await request<AsyncTaskResult<GeneratePromptsResult>>("/prompts/generate-async", {
     method: "POST",
     body: JSON.stringify({
@@ -278,6 +283,9 @@ export type HotdataRunsPage = {
 };
 
 export async function generateAssets(params: GenerateAssetsParams): Promise<GenerateAssetsResult> {
+  if (!AI_FEATURES_ENABLED) {
+    return simulateAiDemoDelay();
+  }
   const task = await request<AsyncTaskResult<GenerateAssetsResult>>("/assets/generate-async", {
     method: "POST",
     body: JSON.stringify({
